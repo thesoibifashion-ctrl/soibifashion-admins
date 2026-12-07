@@ -408,7 +408,7 @@ const LogIn = () => {
         </p>
       </div>
       <Toaster
-        position="top-left"
+        position="top-right"
         richColors
         toastOptions={{
           classNames: {
