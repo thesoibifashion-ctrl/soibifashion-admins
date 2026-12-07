@@ -4,15 +4,15 @@ import FormInput from "@/components/shared/inputs/FormInput";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import SuccessModal from "@/components/shared/modals/SuccessModal";
-import { Loader2 } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 import { createCollection } from "@/api/Collections";
 import { uploadToCloudinary } from "@/lib/Cloudinary";
 import { apiPatch } from "@/api/clients";
 
-const CollectionDrawer = ({ props }: any) => {
+const CollectionDrawer = ({ props, onClose }: any) => {
   const queryClient = useQueryClient();
   const DEFAULT_COLLECTION_IMAGE =
-  "https://placehold.co/800x1000?text=Collection";
+    "https://placehold.co/800x1000?text=Collection";
   const [showModal, setShowModal] = useState(false);
   const [imageUrl, setImageUrl] = useState(DEFAULT_COLLECTION_IMAGE);
   const [isUploading, setIsUploading] = useState(false);
@@ -25,9 +25,7 @@ const CollectionDrawer = ({ props }: any) => {
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = async (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
 
     if (!file) return;
@@ -48,10 +46,7 @@ const CollectionDrawer = ({ props }: any) => {
     return apiPatch(`/api/admin/collections/${props.id}`, payload);
   };
 
-  const {
-    mutate: createCollections,
-    isPending: createPending,
-  } = useMutation({
+  const { mutate: createCollections, isPending: createPending } = useMutation({
     mutationFn: createCollection,
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -62,10 +57,7 @@ const CollectionDrawer = ({ props }: any) => {
     },
   });
 
-  const {
-    mutate: editCollection,
-    isPending: updatePending,
-  } = useMutation({
+  const { mutate: editCollection, isPending: updatePending } = useMutation({
     mutationFn: updateCollection,
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -109,7 +101,17 @@ const CollectionDrawer = ({ props }: any) => {
   const isPending = createPending || updatePending;
 
   return (
-    <div className="mt-10 w-full">
+    <div className="relative mt-10 w-full">
+      {/* Close button */}
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close"
+        className="absolute -top-8 right-0 rounded-full p-2 text-gray-600 transition hover:bg-gray-100 hover:text-black"
+      >
+        <X className="h-5 w-5" />
+      </button>
+
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <FormInput
           placeholder="Add name"
@@ -128,9 +130,7 @@ const CollectionDrawer = ({ props }: any) => {
         />
 
         <div className="flex flex-col gap-2">
-          <label className="text-sm font-medium text-[#404944]">
-            Image
-          </label>
+          <label className="text-sm font-medium text-[#404944]">Image</label>
 
           <input
             ref={fileInputRef}

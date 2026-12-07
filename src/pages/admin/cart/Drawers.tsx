@@ -1276,21 +1276,32 @@ const CartOrderDrawer = ({
             {money(asNumber(order.totalSnapshot))}
           </span>
         </div>
+<div className="flex gap-3">
+  <button
+    type="button"
+    onClick={onClose}
+    disabled={isLoading}
+    className="flex h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border border-[#E7E2DC] bg-white text-sm font-medium text-[#57534E] transition-colors hover:bg-[#FAFAF8] disabled:cursor-not-allowed disabled:opacity-50"
+  >
+    Cancel
+  </button>
 
-        <button
-          onClick={handleSave}
-          disabled={isLoading || !hasChanges}
-          className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#1A0D25] text-sm font-medium text-white transition-colors hover:bg-[#6c448cb3] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {isLoading ? (
-            <>
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-              Saving…
-            </>
-          ) : (
-            "Save Changes"
-          )}
-        </button>
+  <button
+    type="button"
+    onClick={handleSave}
+    disabled={isLoading || !hasChanges}
+    className="flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#1A0D25] text-sm font-medium text-white transition-colors hover:bg-[#6c448cb3] disabled:cursor-not-allowed disabled:opacity-50"
+  >
+    {isLoading ? (
+      <>
+        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+        Saving…
+      </>
+    ) : (
+      "Save Changes"
+    )}
+  </button>
+</div>
       </div>
     </div>
   );
