@@ -285,7 +285,7 @@ function StatCard({
 //                 className="h-full rounded-full transition-all"
 //                 style={{
 //                   width: `${percentage}%`,
-//                   backgroundColor: statusColor(status),
+//                   backgroundColor: statusColor(status)
 //                 }}
 //               />
 //             </div>
