@@ -898,7 +898,7 @@ const ProductDetailsPages = () => {
             </div>
           ) : (
             <CollectionsPanel
-              collections={collectionsData}
+              collections={collectionsData as any}
               selectedCollections={selectedCollections}
               isLoading={collectionLoading}
               onToggle={handleToggleCollection}

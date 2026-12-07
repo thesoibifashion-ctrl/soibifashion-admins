@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import logo from "@/assets/images/soibi.png";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
-import { authStorage, logout } from "@/lib/auth-storage";
+import { authStorage } from "@/lib/auth-storage";
 import { requestCode, verifyCode } from "@/api/requests/auth";
 import { toast, Toaster } from "sonner";
 import { useNavigate } from "react-router-dom";
