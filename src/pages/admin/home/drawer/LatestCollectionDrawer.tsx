@@ -150,73 +150,58 @@ export function LatestCollectionDrawer({
   ) => {
     insertAtCursor(event.currentTarget, "<br/><br/>");
   };
+const handleSave = async () => {
+  if (!name.trim()) {
+    toast.error("Please enter a name.");
+    return;
+  }
 
-  const handleSave = async () => {
-    try {
-      let imageUrl = option?.imageUrl ?? null;
-      let imagePublicId = option?.imagePublicId ?? null;
+  if (!slug.trim()) {
+    toast.error("Please enter a slug.");
+    return;
+  }
 
-      if (file) {
-        setUploading(true);
+  try {
+    let imageUrl = option?.imageUrl ?? null;
+    let imagePublicId = option?.imagePublicId ?? null;
 
-        try {
-          const uploaded = await imageUpload(file);
+    if (file) {
+      setUploading(true);
 
-          imageUrl = uploaded.secureUrl;
-          imagePublicId = uploaded.publicId;
-        } finally {
-          setUploading(false);
-        }
+      try {
+        const uploaded = await imageUpload(file);
+        imageUrl = uploaded.secureUrl;
+        imagePublicId = uploaded.publicId;
+      } finally {
+        setUploading(false);
       }
-
-      // if (!imageUrl) {
-      //   toast("Please upload an image.");
-      // }
-
-      if (!name.trim()) {
-        toast("Please enter a name.");
-      }
-
-      if (!slug.trim()) {
-        toast("Please enter a slug.");
-      }
-
-      if (option) {
-        updateMutation.mutate({
-          id: option.id,
-          payload: {
-            categoryId: option.categoryId,
-            name: name.trim(),
-            slug: slug.trim(),
-            imageUrl,
-            imagePublicId,
-            description: description.trim() || null,
-            status,
-            sortOrder,
-          },
-        });
-      } else {
-        createMutation.mutate({
-          categoryId: category.id,
-          name: name.trim(),
-          slug: slug.trim(),
-          imageUrl,
-          imagePublicId,
-          description: description.trim() || null,
-          status,
-          sortOrder,
-        });
-      }
-    } catch (error) {
-      setUploading(false);
-
-      alert(
-        error instanceof Error
-          ? error.message
-          : "Something went wrong while saving."
-      );
     }
-  };
+
+    const payload = {
+      name: name.trim(),
+      slug: slug.trim(),
+      imageUrl,
+      imagePublicId,
+      description: description.trim() || null,
+      status,
+      sortOrder,
+    };
+
+    if (option) {
+      updateMutation.mutate({
+        id: option.id,
+        payload: { categoryId: option.categoryId, ...payload },
+      });
+    } else {
+      createMutation.mutate({ categoryId: category.id, ...payload });
+    }
+  } catch (error) {
+    setUploading(false);
+    toast.error(
+      error instanceof Error ? error.message : "Something went wrong while saving."
+    );
+  }
+};
 
   const activeOptionsCount =
     category?.options.filter((item) => item.status === "active").length ?? 0;
