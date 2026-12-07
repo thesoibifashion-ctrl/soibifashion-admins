@@ -12,18 +12,32 @@ import { useEffect, useRef, useState } from "react";
 import DOMPurify from "dompurify";
 import { toast } from "sonner";
 import { imageUpload } from "@/lib/ImageUpload";
+
 interface LatestCollectionDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   option: CustomizationOption | null;
   onSaved: () => void;
   categoryId: string;
-  // category: CustomizationOption
   category: CustomizationCategory;
   activeLimit?: number;
   showImage?: boolean;
   isGallery?: boolean;
 }
+
+const generateSlug = (prefix: string) => {
+  const id =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID().slice(0, 8)
+      : Math.random().toString(36).slice(2, 10);
+
+  return `${prefix}-${id}`;
+};
+
+const GALLERY_DEFAULT_DESCRIPTIONS: Record<string, string> = {
+  blog: "Blog description",
+  gallery: "Gallery description",
+};
 
 export function LatestCollectionDrawer({
   open,
@@ -70,6 +84,7 @@ export function LatestCollectionDrawer({
       onSaved();
     },
   });
+
   const saving =
     uploading || createMutation.isPending || updateMutation.isPending;
 
@@ -107,15 +122,23 @@ export function LatestCollectionDrawer({
   const handleNameChange = (value: string) => {
     setName(value);
 
-    if (!isEditing) {
-      setSlug(
-        value
-          .toLowerCase()
-          .trim()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, "")
-      );
+    // never overwrite the slug/description of an existing item
+    if (isEditing) return;
+
+    if (isGallery) {
+      // e.g. "blog-3f9a1c2e"
+      setSlug(generateSlug(value));
+      setDescription(GALLERY_DEFAULT_DESCRIPTIONS[value] ?? "");
+      return;
     }
+
+    setSlug(
+      value
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+    );
   };
 
   // Inserts `text` at the current cursor position (replacing any
@@ -148,60 +171,68 @@ export function LatestCollectionDrawer({
   const handleDescriptionDoubleClick = (
     event: React.MouseEvent<HTMLTextAreaElement>
   ) => {
+    // double-tap is the zoom/select gesture on touch devices
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+
     insertAtCursor(event.currentTarget, "<br/><br/>");
   };
-const handleSave = async () => {
-  if (!name.trim()) {
-    toast.error("Please enter a name.");
-    return;
-  }
 
-  if (!slug.trim()) {
-    toast.error("Please enter a slug.");
-    return;
-  }
+  const handleSave = async () => {
+    if (!name.trim()) {
+      toast.error(
+        isGallery ? "Please select blog or gallery." : "Please enter a name."
+      );
+      return;
+    }
 
-  try {
-    let imageUrl = option?.imageUrl ?? null;
-    let imagePublicId = option?.imagePublicId ?? null;
+    if (!slug.trim()) {
+      toast.error("Please enter a slug.");
+      return;
+    }
 
-    if (file) {
-      setUploading(true);
+    try {
+      let imageUrl = option?.imageUrl ?? null;
+      let imagePublicId = option?.imagePublicId ?? null;
 
-      try {
-        const uploaded = await imageUpload(file);
-        imageUrl = uploaded.secureUrl;
-        imagePublicId = uploaded.publicId;
-      } finally {
-        setUploading(false);
+      if (file) {
+        setUploading(true);
+
+        try {
+          const uploaded = await imageUpload(file);
+          imageUrl = uploaded.secureUrl;
+          imagePublicId = uploaded.publicId;
+        } finally {
+          setUploading(false);
+        }
       }
-    }
 
-    const payload = {
-      name: name.trim(),
-      slug: slug.trim(),
-      imageUrl,
-      imagePublicId,
-      description: description.trim() || null,
-      status,
-      sortOrder,
-    };
+      const payload = {
+        name: name.trim(),
+        slug: slug.trim(),
+        imageUrl,
+        imagePublicId,
+        description: description.trim() || null,
+        status,
+        sortOrder,
+      };
 
-    if (option) {
-      updateMutation.mutate({
-        id: option.id,
-        payload: { categoryId: option.categoryId, ...payload },
-      });
-    } else {
-      createMutation.mutate({ categoryId: category.id, ...payload });
+      if (option) {
+        updateMutation.mutate({
+          id: option.id,
+          payload: { categoryId: option.categoryId, ...payload },
+        });
+      } else {
+        createMutation.mutate({ categoryId: category.id, ...payload });
+      }
+    } catch (error) {
+      setUploading(false);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong while saving."
+      );
     }
-  } catch (error) {
-    setUploading(false);
-    toast.error(
-      error instanceof Error ? error.message : "Something went wrong while saving."
-    );
-  }
-};
+  };
 
   const activeOptionsCount =
     category?.options.filter((item) => item.status === "active").length ?? 0;
@@ -212,7 +243,7 @@ const handleSave = async () => {
       activeOptionsCount >= activeLimit &&
       option?.status !== "active"
     ) {
-      alert(
+      toast.error(
         `You can only have ${activeLimit} active ${
           activeLimit === 1 ? "item" : "items"
         }.`
@@ -223,6 +254,9 @@ const handleSave = async () => {
 
     setStatus((current) => (current === "active" ? "inactive" : "active"));
   }
+
+  const inputClass =
+    "w-full rounded-lg border px-3 py-2.5 text-base outline-none transition focus:border-black md:text-sm";
 
   return (
     <AppDrawer
@@ -280,7 +314,7 @@ const handleSave = async () => {
           </div>
         )}
 
-        {/* Name */}
+        {/* Name / Type */}
         {!isGallery ? (
           <div>
             <label className="mb-2 block text-sm font-medium">Name</label>
@@ -289,18 +323,25 @@ const handleSave = async () => {
               value={name}
               onChange={(event) => handleNameChange(event.target.value)}
               placeholder="e.g. Classic Handbag"
-              className="w-full rounded-lg border px-3 py-2.5 text-sm outline-none transition focus:border-black"
+              className={inputClass}
             />
           </div>
         ) : (
-          <select
-            value={name}
-            onChange={(e) => handleNameChange(e.target.value)}
-            className="w-full rounded-lg border px-3 py-2.5 text-sm outline-none transition focus:border-black"
-          >
-            <option value="blog">Blog</option>
-            <option value="gallery">Gallery</option>
-          </select>
+          <div>
+            <label className="mb-2 block text-sm font-medium">Type</label>
+
+            <select
+              value={name}
+              onChange={(event) => handleNameChange(event.target.value)}
+              className={inputClass}
+            >
+              <option value="" disabled>
+                Select blog / gallery
+              </option>
+              <option value="blog">Blog</option>
+              <option value="gallery">Gallery</option>
+            </select>
+          </div>
         )}
 
         {/* Slug */}
@@ -311,7 +352,7 @@ const handleSave = async () => {
             value={slug}
             onChange={(event) => setSlug(event.target.value)}
             placeholder="classic-handbag"
-            className="w-full rounded-lg border px-3 py-2.5 text-sm outline-none transition focus:border-black"
+            className={inputClass}
           />
         </div>
 
@@ -333,7 +374,7 @@ const handleSave = async () => {
             onDoubleClick={handleDescriptionDoubleClick}
             placeholder="Short description..."
             rows={4}
-            className="w-full resize-none rounded-lg border px-3 py-2.5 text-sm outline-none transition focus:border-black"
+            className={`${inputClass} resize-none`}
           />
 
           {description.trim() && (
@@ -364,7 +405,7 @@ const handleSave = async () => {
             min={0}
             value={sortOrder}
             onChange={(event) => setSortOrder(Number(event.target.value))}
-            className="w-full rounded-lg border px-3 py-2.5 text-sm outline-none transition focus:border-black"
+            className={inputClass}
           />
 
           <p className="mt-1 text-xs text-muted-foreground">
