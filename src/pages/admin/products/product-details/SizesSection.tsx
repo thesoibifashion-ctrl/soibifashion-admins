@@ -30,7 +30,7 @@ const SizesSection = ({
   return (
     <section className="rounded-2xl border bg-white p-6">
       <h2 className="mb-4 font-semibold text-near-brown">
-        Available Sizes (EU)
+        Available Sizes Shoes (EU)
       </h2>
 
       {/* Sizes */}

@@ -1,5 +1,3 @@
-
-
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -27,9 +25,9 @@ import {
 } from "@/api/requests/products";
 // import {
 //   getAdminMeasurements,
-  // createMeasurement,
-  // updateMeasurement,
-  // deleteMeasurement,
+// createMeasurement,
+// updateMeasurement,
+// deleteMeasurement,
 // } from "@/api/requests/measurements"; // ASSUMED path — point at the file you pasted
 import { uploadToCloudinary } from "@/lib/uploadToCloudinary";
 import CollectionsPanel from "./CollectionsPanel";
@@ -46,10 +44,12 @@ import { toast } from "sonner";
 import MeasurementsSection, {
   type EditableProductMeasurement,
 } from "./MaterialsSection";
-import { getAdminMeasurements,  createMeasurement,
+import {
+  getAdminMeasurements,
+  createMeasurement,
   updateMeasurement,
-  deleteMeasurement, } from "@/api/requests/Measurement";
-
+  deleteMeasurement,
+} from "@/api/requests/Measurement";
 
 const slugify = () => crypto.randomUUID();
 const getColorName = (hex: string) => {
@@ -85,8 +85,6 @@ interface SavedColor {
   hex?: string;
   hexCode?: string;
 }
-
-
 
 const ProductDetailsPages = () => {
   const { id } = useParams<{ id?: string }>();
@@ -141,9 +139,7 @@ const ProductDetailsPages = () => {
   });
   const measurements = measurementsData ?? [];
 
-  const [selectedCollections, setSelectedCollections] = useState<string[]>(
-    []
-  );
+  const [selectedCollections, setSelectedCollections] = useState<string[]>([]);
 
   const [savedImages, setSavedImages] = useState<SavedImage[]>([]);
   const [pendingImages, setPendingImages] = useState<PendingImage[]>([]);
@@ -170,7 +166,7 @@ const ProductDetailsPages = () => {
     setMaterials((existingProduct.materials ?? []).map((m: any) => m.name));
     setSavedColors(existingProduct.colors ?? []);
     setSelectedCollections(
-      (existingProduct.collections ?? []).map((c: any) => c.id)
+      (existingProduct.collections ?? []).map((c: any) => c.id),
     );
     setSavedImages(existingProduct.images ?? []);
     setSortOrder(existingProduct.sortOrder ?? 0);
@@ -184,9 +180,9 @@ const ProductDetailsPages = () => {
         title: m.title ?? m.measurement?.title ?? "",
         imageUrl: m.imageUrl ?? m.measurement?.imageUrl ?? "",
         value: m.value ?? "",
-      }))
+      })),
     );
-    console.log(existingProduct.measurements,"exitst")
+    console.log(existingProduct.measurements, "exitst");
 
     setVariants(
       (existingProduct.variants ?? []).map((v: any) => ({
@@ -197,7 +193,7 @@ const ProductDetailsPages = () => {
         priceAdjustment: v.priceAdjustment ?? 0,
         colorId: v.colorId ?? null,
         isAvailable: v.isAvailable ?? true,
-      }))
+      })),
     );
   }, [existingProduct]);
 
@@ -205,7 +201,7 @@ const ProductDetailsPages = () => {
     setSizes((prev) =>
       prev.includes(size)
         ? prev.filter((s) => s !== size)
-        : [...prev, size].sort((a, b) => a - b)
+        : [...prev, size].sort((a, b) => a - b),
     );
   };
 
@@ -251,10 +247,7 @@ const ProductDetailsPages = () => {
 
     if (colors.some((c) => c.name === colorName)) return;
 
-    setColors((prev) => [
-      ...prev,
-      { name: colorName, hex: newColorHex },
-    ]);
+    setColors((prev) => [...prev, { name: colorName, hex: newColorHex }]);
 
     setNewColorHex("#000000");
   };
@@ -262,9 +255,7 @@ const ProductDetailsPages = () => {
   const removeColor = (name: string) =>
     setColors((prev) => prev.filter((c) => c.name !== name));
 
-  const handleImagesSelected = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleImagesSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
 
     if (files.length === 0) return;
@@ -272,13 +263,9 @@ const ProductDetailsPages = () => {
     const newImgs: PendingImage[] = files.map((file, i) => ({
       file,
       previewUrl: URL.createObjectURL(file),
-      altText: file.name
-        .replace(/\.[^.]+$/, "")
-        .replace(/-/g, " "),
+      altText: file.name.replace(/\.[^.]+$/, "").replace(/-/g, " "),
       isPrimary:
-        savedImages.length === 0 &&
-        pendingImages.length === 0 &&
-        i === 0,
+        savedImages.length === 0 && pendingImages.length === 0 && i === 0,
     }));
 
     setPendingImages((prev) => [...prev, ...newImgs]);
@@ -286,23 +273,19 @@ const ProductDetailsPages = () => {
   };
 
   const removePendingImage = (index: number) =>
-    setPendingImages((prev) =>
-      prev.filter((_, i) => i !== index)
-    );
+    setPendingImages((prev) => prev.filter((_, i) => i !== index));
 
   const setPendingPrimary = (index: number) =>
     setPendingImages((prev) =>
       prev.map((img, i) => ({
         ...img,
         isPrimary: i === index,
-      }))
+      })),
     );
 
   const updatePendingAlt = (index: number, altText: string) =>
     setPendingImages((prev) =>
-      prev.map((img, i) =>
-        i === index ? { ...img, altText } : img
-      )
+      prev.map((img, i) => (i === index ? { ...img, altText } : img)),
     );
 
   // const addVariant = () => {
@@ -352,7 +335,7 @@ const ProductDetailsPages = () => {
       setSelectedCollections((prev) =>
         isSelected
           ? prev.filter((x) => x !== collectionId)
-          : [...prev, collectionId]
+          : [...prev, collectionId],
       );
 
       queryClient.invalidateQueries({
@@ -366,7 +349,6 @@ const ProductDetailsPages = () => {
     },
   });
 
-
   const handleToggleCollection = (collectionId: string) => {
     const isSelected = selectedCollections.includes(collectionId);
 
@@ -374,7 +356,7 @@ const ProductDetailsPages = () => {
       setSelectedCollections((prev) =>
         isSelected
           ? prev.filter((x) => x !== collectionId)
-          : [...prev, collectionId]
+          : [...prev, collectionId],
       );
       return;
     }
@@ -391,9 +373,7 @@ const ProductDetailsPages = () => {
     mutationFn: (imageId: string) => deleteProductImage(id!, imageId),
 
     onSuccess: (_data, imageId) => {
-      setSavedImages((prev) =>
-        prev.filter((img) => img.id !== imageId)
-      );
+      setSavedImages((prev) => prev.filter((img) => img.id !== imageId));
 
       queryClient.invalidateQueries({
         queryKey: ["admin-products"],
@@ -407,7 +387,7 @@ const ProductDetailsPages = () => {
   });
 
   // Same prop ImagesPanel already uses, now derived from the mutation
-  const deletingImageId = isDeletingImage ? deleteVariables ?? null : null;
+  const deletingImageId = isDeletingImage ? (deleteVariables ?? null) : null;
 
   const handleDeleteSavedImage = (imageId: string) => {
     if (!editing) return;
@@ -428,7 +408,7 @@ const ProductDetailsPages = () => {
         ? addProductMeasurement(id!, {
             measurementId: pm.measurementId,
             value: pm.value,
-            sortOrder:0
+            sortOrder: 0,
           })
         : updateProductMeasurement(id!, pm.measurementId, {
             value: pm.value,
@@ -437,8 +417,8 @@ const ProductDetailsPages = () => {
     onSuccess: (_data, pm) => {
       setProductMeasurements((prev) =>
         prev.map((x) =>
-          x.measurementId === pm.measurementId ? { ...x, isNew: false } : x
-        )
+          x.measurementId === pm.measurementId ? { ...x, isNew: false } : x,
+        ),
       );
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       toast.success("Measurement saved");
@@ -450,7 +430,7 @@ const ProductDetailsPages = () => {
   });
 
   const savingMeasurementId = isSavingMeasurement
-    ? saveMeasurementVariables?.measurementId ?? null
+    ? (saveMeasurementVariables?.measurementId ?? null)
     : null;
 
   // Remove a saved measurement from this product — editing only
@@ -460,7 +440,7 @@ const ProductDetailsPages = () => {
 
     onSuccess: (_data, measurementId) => {
       setProductMeasurements((prev) =>
-        prev.filter((x) => x.measurementId !== measurementId)
+        prev.filter((x) => x.measurementId !== measurementId),
       );
       queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       toast.success("Measurement removed");
@@ -552,15 +532,15 @@ const ProductDetailsPages = () => {
   });
 
   const measurementBusyId = isUpdatingMeasurement
-    ? updateMeasurementVariables?.measurementId ?? null
+    ? (updateMeasurementVariables?.measurementId ?? null)
     : isDeletingMeasurement
-    ? deleteMeasurementVariables ?? null
-    : null;
+      ? (deleteMeasurementVariables ?? null)
+      : null;
 
   // Adds the next measurement type not yet on this product
   const handleAddProductMeasurement = () => {
     const next = measurements.find(
-      (m) => !productMeasurements.some((pm) => pm.measurementId === m.id)
+      (m) => !productMeasurements.some((pm) => pm.measurementId === m.id),
     );
 
     if (!next) return;
@@ -579,7 +559,7 @@ const ProductDetailsPages = () => {
 
   const handleMeasurementValueChange = (index: number, value: string) =>
     setProductMeasurements((prev) =>
-      prev.map((pm, i) => (i === index ? { ...pm, value } : pm))
+      prev.map((pm, i) => (i === index ? { ...pm, value } : pm)),
     );
 
   const handleSaveProductMeasurement = (index: number) => {
@@ -660,7 +640,7 @@ const ProductDetailsPages = () => {
     mutationFn: async (nextStatus: typeof status) => {
       const payload = {
         name,
-        slug:slugify(),
+        slug: slugify(),
         description,
         category,
         gender: gender || undefined,
@@ -677,17 +657,17 @@ const ProductDetailsPages = () => {
             : undefined,
         sizes: sizes.length > 0 ? sizes : undefined,
       };
-  
+
       if (editing) {
         const result = await updateProduct(id!, payload);
         return result as Product;
       }
-  
+
       const result = await createProduct(payload);
       return result as Product;
     },
 
-    onSuccess: async (product:Product) => {
+    onSuccess: async (product: Product) => {
       queryClient.invalidateQueries({
         queryKey: ["admin-products"],
       });
@@ -711,11 +691,7 @@ const ProductDetailsPages = () => {
         setPendingImages([]);
       }
 
-      if (
-        !editing &&
-        productId &&
-        selectedCollections.length > 0
-      ) {
+      if (!editing && productId && selectedCollections.length > 0) {
         for (const collectionId of selectedCollections) {
           await assignProductToCollection(productId, {
             collectionId,
@@ -744,7 +720,7 @@ const ProductDetailsPages = () => {
           await addProductMeasurement(productId, {
             measurementId: pm.measurementId,
             value: pm.value,
-            sortOrder:0
+            sortOrder: 0,
           });
         }
       }
@@ -777,7 +753,10 @@ const ProductDetailsPages = () => {
   return (
     <div className="flex flex-col">
       <div className="flex items-center gap-4 border-b bg-white px-8 py-4">
-        <button onClick={() => navigate("/products")} className="flex items-center gap-2 text-sm text-gray-500 hover:text-near-brown">
+        <button
+          onClick={() => navigate("/products")}
+          className="flex items-center gap-2 text-sm text-gray-500 hover:text-near-brown"
+        >
           <ArrowLeft size={16} /> Products
         </button>
 
@@ -788,12 +767,30 @@ const ProductDetailsPages = () => {
         </h1>
 
         <div className="flex gap-2">
-          <Button variant="outline" disabled={isSaving || !name.trim()} onClick={() => saveProduct("draft")}>
-            {isSaving ? <Loader2 className="animate-spin" size={16} /> : "Save Draft"}
+          <Button
+            variant="outline"
+            disabled={isSaving || !name.trim()}
+            onClick={() => saveProduct("draft")}
+          >
+            {isSaving ? (
+              <Loader2 className="animate-spin" size={16} />
+            ) : (
+              "Save Draft"
+            )}
           </Button>
 
-          <Button disabled={isSaving || !name.trim()} onClick={() => saveProduct("published")} className="bg-[green] hover:bg-[#b99220]">
-            {isSaving ? <Loader2 className="animate-spin" size={16} /> : <><Check size={14} className="mr-1" /> Publish</>}
+          <Button
+            disabled={isSaving || !name.trim()}
+            onClick={() => saveProduct("published")}
+            className="bg-[green] hover:bg-[#b99220]"
+          >
+            {isSaving ? (
+              <Loader2 className="animate-spin" size={16} />
+            ) : (
+              <>
+                <Check size={14} className="mr-1" /> Publish
+              </>
+            )}
           </Button>
         </div>
       </div>
@@ -813,16 +810,17 @@ const ProductDetailsPages = () => {
             gender={gender}
             onGenderChange={setGender}
           />
-<SizesSection
-  sizes={sizes}
-  onToggle={toggleSize}
-  customSize={customSize}
-  onCustomSizeChange={setCustomSize}
-  onAddCustomSize={addCustomSize}
-  sortOrder={sortOrder}
-  onSortOrderChange={setSortOrder}
-/>
-
+          {category === "shoes" && (
+            <SizesSection
+              sizes={sizes}
+              onToggle={toggleSize}
+              customSize={customSize}
+              onCustomSizeChange={setCustomSize}
+              onAddCustomSize={addCustomSize}
+              sortOrder={sortOrder}
+              onSortOrderChange={setSortOrder}
+            />
+          )}
           <ColorsSection
             editing={editing}
             savedColors={savedColors}
@@ -856,7 +854,7 @@ const ProductDetailsPages = () => {
             }}
           />
 
-           <PricingSection basePrice={basePrice} onChange={setBasePrice} /> 
+          <PricingSection basePrice={basePrice} onChange={setBasePrice} />
           {/* <VariantsSection
             editing={editing}
             variants={variants}
@@ -905,7 +903,9 @@ const ProductDetailsPages = () => {
             />
           )}
 
-          {editing && existingProduct && <MetadataPanel id={existingProduct.id} />}
+          {editing && existingProduct && (
+            <MetadataPanel id={existingProduct.id} />
+          )}
         </div>
       </div>
     </div>

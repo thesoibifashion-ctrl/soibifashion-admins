@@ -48,7 +48,7 @@ const HomePage = () => {
             className="px-5 rounded-lg text-[#1C1917]!  text-sm data-active:bg-[white] data-active:shadow-sm! "
             value="Gallery"
           >
-            Gallery
+            Gallery / Blog
           </TabsTrigger>
         
           <TabsTrigger

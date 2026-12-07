@@ -75,11 +75,11 @@ export default function GalleryPage() {
       </div>
     
       <h2 className="mt-5 text-base font-semibold">
-        Create Gallery
+        Create Gallery / Blog Images
       </h2>
     
       <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
-        Create the Gallery category to start adding Gallery
+        Create the Gallery / Blog category to start adding Gallery or Blog
         images to your storefront.
       </p>
     

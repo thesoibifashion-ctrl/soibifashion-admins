@@ -25,7 +25,8 @@ AppDrawer({
   children,
 }: AppDrawerProps) {
   return (
-    <Drawer open={open} direction="right" onOpenChange={onOpenChange}>
+    <Drawer open={open} direction="right" onOpenChange={onOpenChange}   dismissible={false}
+>
       <DrawerContent className={`px-6  pb-6 ${width}`}>
         <div className="mx-auto overflow-y-auto w-full max-w-full">
           {title && (

@@ -77,7 +77,7 @@ export function LatestCollectionDrawer({
     if (option) {
       setName(option.name);
       setSlug(option.slug);
-      setDescription(option.description ?? "");
+      setDescription(option.description ?? "Blog description");
       setSortOrder(option.sortOrder);
       setStatus(option.status);
       setPreview(option.imageUrl);

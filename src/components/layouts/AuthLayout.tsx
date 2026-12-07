@@ -50,7 +50,7 @@ const AuthLayout = ({ children, title }: AuthProps) => {
         }}
       ></div>
       <Toaster
-          position="top-right"
+          position="top-left"
           richColors
           toastOptions={{
             classNames: {
