@@ -23,7 +23,7 @@ const CollectionDrawer = ({ props, onClose }: any) => {
 
   const [isFeatured, setIsFeatured] = useState(props?.isFeatured ?? false);
 
-  const [sortOrder, setSortOrder] = useState(props?.sortOrder ?? 0);
+  const [sortOrder] = useState(props?.sortOrder ?? 0);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
