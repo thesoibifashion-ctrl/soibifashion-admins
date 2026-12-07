@@ -23,7 +23,7 @@ const CollectionDrawer = ({ props, onClose }: any) => {
 
   const [isFeatured, setIsFeatured] = useState(props?.isFeatured ?? false);
 
-  const [sortOrder] = useState(props?.sortOrder ?? 0);
+  const [sortOrder, setSortOrder] = useState(props?.sortOrder ?? 0);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -170,9 +170,11 @@ const CollectionDrawer = ({ props, onClose }: any) => {
           name="sortOrder"
           label="Sort Order"
           type="number"
-          defaultValue={String(sortOrder)}
+          value={String(sortOrder)}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+            setSortOrder(e.target.value)
+          }
         />
-
         {/* Image */}
         <div className="flex flex-col gap-2">
           <label className="text-sm font-medium text-[#404944]">Image</label>
