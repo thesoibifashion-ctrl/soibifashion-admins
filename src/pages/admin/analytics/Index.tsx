@@ -407,7 +407,7 @@ export default function AnalyticsPage() {
             </div>
 
             <h1 className="text-3xl font-semibold tracking-tight text-[#0E0E0E]">
-              Hello, Aleva
+              Hello, Soibi
             </h1>
 
             <p className="mt-1 max-w-xl text-sm text-[#777]">
