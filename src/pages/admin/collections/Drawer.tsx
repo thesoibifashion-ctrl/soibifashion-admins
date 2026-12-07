@@ -11,11 +11,19 @@ import { apiPatch } from "@/api/clients";
 
 const CollectionDrawer = ({ props, onClose }: any) => {
   const queryClient = useQueryClient();
+
   const DEFAULT_COLLECTION_IMAGE =
     "https://placehold.co/800x1000?text=Collection";
+
   const [showModal, setShowModal] = useState(false);
-  const [imageUrl, setImageUrl] = useState(DEFAULT_COLLECTION_IMAGE);
+  const [imageUrl, setImageUrl] = useState(
+    props?.imageUrl || DEFAULT_COLLECTION_IMAGE,
+  );
   const [isUploading, setIsUploading] = useState(false);
+
+  const [isFeatured, setIsFeatured] = useState(props?.isFeatured ?? false);
+
+  const [sortOrder, setSortOrder] = useState(props?.sortOrder ?? 0);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -86,9 +94,9 @@ const CollectionDrawer = ({ props, onClose }: any) => {
         .replace(/-+/g, "-"),
       imageUrl: imageUrl || props?.imageUrl || "",
       imagePublicId: `collection/${name}`,
-      status: "draft",
-      isFeatured: true,
-      sortOrder: 0,
+      status: props?.status || "draft",
+      isFeatured,
+      sortOrder: Number(sortOrder),
     };
 
     if (isEditing) {
@@ -102,7 +110,6 @@ const CollectionDrawer = ({ props, onClose }: any) => {
 
   return (
     <div className="relative mt-10 w-full">
-      {/* Close button */}
       <button
         type="button"
         onClick={onClose}
@@ -129,6 +136,44 @@ const CollectionDrawer = ({ props, onClose }: any) => {
           defaultValue={props?.description || ""}
         />
 
+        {/* Featured toggle */}
+        <div className="flex items-center justify-between rounded-lg border border-gray-200 p-4">
+          <div>
+            <p className="text-sm font-semibold text-[#404944]">
+              Featured Collection
+            </p>
+            <p className="mt-1 text-xs text-gray-500">
+              Display this collection as a featured collection.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isFeatured}
+            onClick={() => setIsFeatured((prev: boolean) => !prev)}
+            className={`relative h-6 w-11 rounded-full transition-colors ${
+              isFeatured ? "bg-[#C9A227]" : "bg-gray-300"
+            }`}
+          >
+            <span
+              className={`absolute top-1 h-4 w-4 rounded-full bg-white transition-transform ${
+                isFeatured ? "translate-x-6" : "translate-x-1"
+              }`}
+            />
+          </button>
+        </div>
+
+        {/* Sort order */}
+        <FormInput
+          placeholder="Enter sort order"
+          name="sortOrder"
+          label="Sort Order"
+          type="number"
+          defaultValue={String(sortOrder)}
+        />
+
+        {/* Image */}
         <div className="flex flex-col gap-2">
           <label className="text-sm font-medium text-[#404944]">Image</label>
 
@@ -174,22 +219,33 @@ const CollectionDrawer = ({ props, onClose }: any) => {
           )}
         </div>
 
-        <button
-          type="submit"
-          disabled={isPending || isUploading}
-          className="w-full rounded-lg bg-[#C9A227] py-3 font-semibold text-white disabled:opacity-50"
-        >
-          {isPending ? (
-            <span className="flex items-center justify-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              {isEditing ? "Updating..." : "Creating..."}
-            </span>
-          ) : isEditing ? (
-            "Update"
-          ) : (
-            "Submit"
-          )}
-        </button>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isPending}
+            className="w-full rounded-lg border border-gray-300 py-3 font-semibold text-gray-700 transition hover:bg-gray-100 disabled:opacity-50"
+          >
+            Close
+          </button>
+
+          <button
+            type="submit"
+            disabled={isPending || isUploading}
+            className="w-full rounded-lg bg-[#C9A227] py-3 font-semibold text-white disabled:opacity-50"
+          >
+            {isPending ? (
+              <span className="flex items-center justify-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                {isEditing ? "Updating..." : "Creating..."}
+              </span>
+            ) : isEditing ? (
+              "Update"
+            ) : (
+              "Submit"
+            )}
+          </button>
+        </div>
       </form>
 
       <SuccessModal
