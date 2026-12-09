@@ -593,24 +593,24 @@ const GalleryCard = ({
           className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
         />
 
-        <div className="absolute inset-x-0 top-0 flex items-start justify-between p-3">
-          <span className="rounded-full bg-white/90 px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-[#1C1917] shadow-sm backdrop-blur">
-            {CATEGORY_LABELS[item.category]}
-          </span>
+     <div className="absolute inset-x-0 top-0 flex items-start justify-between p-3">
+  <span className="rounded-full bg-white/90 px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-[#1C1917] shadow-sm backdrop-blur">
+    {CATEGORY_LABELS[item.category]}
+  </span>
 
-          <button
-            type="button"
-            disabled={deleting}
-            onClick={onDelete}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[#78716C] opacity-0 shadow-sm backdrop-blur transition hover:text-red-600 group-hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {deleting ? (
-              <Loader2 size={14} className="animate-spin" />
-            ) : (
-              <Trash2 size={14} />
-            )}
-          </button>
-        </div>
+  <button
+    type="button"
+    disabled={deleting}
+    onClick={onDelete}
+    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[#78716C] shadow-sm backdrop-blur transition hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+  >
+    {deleting ? (
+      <Loader2 size={14} className="animate-spin" />
+    ) : (
+      <Trash2 size={14} />
+    )}
+  </button>
+</div>
 
         {!item.isPublished && (
           <div className="absolute bottom-3 left-3 rounded-full bg-black/70 px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-white backdrop-blur">
