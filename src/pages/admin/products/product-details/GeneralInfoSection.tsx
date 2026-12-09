@@ -17,6 +17,10 @@ const GENDERS = [
   "kimono",
   "blouses",
   "Two Pieces",
+  "Blazers",
+"Shorts",
+"Playsuit",
+"Jumpsuit"
 ];
 
 interface Props {
