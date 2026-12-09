@@ -52,17 +52,16 @@ const LogIn = () => {
       const user = response.data.user;
 
       if (user.role !== "admin" && user.role !== "super_admin") {
-        // void logout();
+        toast.error("This account does not have admin access.");
         setDigits(["", "", "", "", "", ""]);
         inputRefs.current[0]?.focus();
-        navigate("/home");
-        
         return;
       }
-      navigate("/home");
-      // window.location.href = "/home";
-
-      authStorage.setSession(response.data);
+      if (!authStorage.setSession(response.data)) {
+        toast.error("The sign-in response did not include a valid access token.");
+        return;
+      }
+      navigate("/home", { replace: true });
     },
 
     onError: (error) => {

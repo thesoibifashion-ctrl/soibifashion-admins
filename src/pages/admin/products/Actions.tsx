@@ -30,7 +30,7 @@ const ProductActions = ({
   const { mutate:deleteProd, isPending } = useMutation({
     mutationFn: (id: string) => deleteProduct(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       toast.success("product deleted successfully");
     },
     onError: (error: any) => {

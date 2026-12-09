@@ -122,7 +122,7 @@ const ProductDetailsPages = () => {
   const [colors, setColors] = useState<{ name: string; hex: string }[]>([]);
   const [sortOrder, setSortOrder] = useState<number>(0);
   const [newColorHex, setNewColorHex] = useState("#000000");
-
+const [customStyle, setCustomStyle] = useState("");
   const { data: collectionsData, isLoading: collectionLoading } = useQuery({
     queryKey: ["collections"],
     queryFn: getAdminCollection,
@@ -742,7 +742,14 @@ const ProductDetailsPages = () => {
     },
   });
   // deployment
+const addCustomStyle = () => {
+  const trimmed = customStyle.trim();
 
+  if (!trimmed) return;
+
+  setGender(trimmed);
+  setCustomStyle("");
+};
   if (editing && productsLoading) {
     return (
       <div className="p-10 text-center text-sm text-gray-500">
@@ -796,20 +803,23 @@ const ProductDetailsPages = () => {
       </div>
       <div className="flex flex-1 flex-col gap-6 py-8 lg:flex-row">
         <div className="flex-1 space-y-6">
-          <GeneralInfoSection
-            name={name}
-            onNameChange={setName}
-            slug={slugify()}
-            description={description}
-            onDescriptionChange={setDescription}
-            category={category}
-            onCategoryChange={setCategory}
-            customCategory={customCategory}
-            onCustomCategoryChange={setCustomCategory}
-            onAddCustomCategory={addCustomCategory}
-            gender={gender}
-            onGenderChange={setGender}
-          />
+      <GeneralInfoSection
+  name={name}
+  onNameChange={setName}
+  slug={slugify()}
+  description={description}
+  onDescriptionChange={setDescription}
+  category={category}
+  onCategoryChange={setCategory}
+  customCategory={customCategory}
+  onCustomCategoryChange={setCustomCategory}
+  onAddCustomCategory={addCustomCategory}
+  gender={gender}
+  onGenderChange={setGender}
+  customStyle={customStyle}
+  onCustomStyleChange={setCustomStyle}
+  onAddCustomStyle={addCustomStyle}
+/>    
           {category === "shoes" && (
             <SizesSection
               sizes={sizes}

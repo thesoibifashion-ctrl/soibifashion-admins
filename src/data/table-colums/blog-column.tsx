@@ -33,11 +33,11 @@ export const BlogColumn: ColumnDef<BlogPost>[] = [
   },
 
   {
-    accessorKey: "slug",
-    header: "Slug",
+    accessorKey: "sortOrder",
+    header: "Sort Order",
     cell: ({ row }) => (
       <span className="text-sm text-muted-foreground">
-        {truncateText(row.original.slug ?? "", 30)}
+        {row.original.sortOrder }
       </span>
     ),
   },

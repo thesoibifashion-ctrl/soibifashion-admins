@@ -1,5 +1,3 @@
-import { toast } from "sonner";
-
 export type AuthUser = {
   id: string;
   email: string;
@@ -9,122 +7,104 @@ export type AuthUser = {
 
 export type AuthSession = {
   accessToken: string;
-  tokenType: string;
-  expiresIn: string;
+  tokenType?: string;
+  expiresIn?: string | number;
   user: AuthUser;
 };
 
+const STORAGE_KEY = "soibi-admin-auth";
 let accessToken: string | null = null;
 let currentUser: AuthUser | null = null;
-let refreshInFlight: Promise<boolean> | null = null;
-let initialization: Promise<boolean> | null = null;
 const listeners = new Set<() => void>();
 
 function notify() {
   listeners.forEach((listener) => listener());
 }
 
+function tokenIsValid(token: unknown): token is string {
+  if (typeof token !== "string") return false;
+  try {
+    const payload = token.split(".")[1];
+    if (!payload) return false;
+    const claims = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
+    return typeof claims.exp === "number" && claims.exp * 1000 > Date.now();
+  } catch {
+    return false;
+  }
+}
+
+function persist() {
+  if (typeof window === "undefined") return;
+  if (accessToken && currentUser) {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ accessToken, user: currentUser }));
+  } else {
+    window.localStorage.removeItem(STORAGE_KEY);
+  }
+}
+
+function clearSession() {
+  accessToken = null;
+  currentUser = null;
+  if (typeof window !== "undefined") window.localStorage.removeItem(STORAGE_KEY);
+  notify();
+}
+
 export const authStorage = {
   getToken: () => accessToken,
   getUser: () => currentUser,
   setSession: (session: AuthSession) => {
+    if (!tokenIsValid(session.accessToken) || !session.user || typeof session.user.role !== "string") {
+      clearSession();
+      return false;
+    }
     accessToken = session.accessToken;
     currentUser = session.user;
+    persist();
     notify();
+    return true;
   },
   setToken: (token: string) => {
+    if (!tokenIsValid(token)) {
+      clearSession();
+      return;
+    }
     accessToken = token;
+    persist();
     notify();
   },
-  removeToken: () => {
-    accessToken = null;
-    currentUser = null;
-    notify();
-  },
+  removeToken: clearSession,
   subscribe: (listener: () => void) => {
     listeners.add(listener);
     return () => listeners.delete(listener);
   },
 };
 
-type Envelope<T> = { success: boolean; message: string; data: T };
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
-const REFRESH_ERROR_TOAST_ID = "auth-refresh-unavailable";
-
-function isInvalidRefreshToken(status: number, body: unknown): boolean {
-  if (status === 401) return true;
-  if (!body || typeof body !== "object") return false;
-
-  const values = Object.values(body as Record<string, unknown>);
-  const message = values.filter((value) => typeof value === "string").join(" ").toLowerCase();
-  return /refresh.{0,30}(token).{0,30}(invalid|expired|revoked|reject)|(?:invalid|expired|revoked|reject).{0,30}refresh.{0,30}token/.test(
-    message,
-  );
+export function initializeAuth(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (!saved) return;
+    const session = JSON.parse(saved) as Partial<AuthSession>;
+    if (!tokenIsValid(session.accessToken) || !session.user || typeof session.user.role !== "string") {
+      clearSession();
+      return;
+    }
+    accessToken = session.accessToken;
+    currentUser = session.user;
+    notify();
+  } catch {
+    clearSession();
+  }
 }
 
-function notifyRefreshUnavailable() {
-  toast.error("The service is temporarily unavailable. Please try again.", {
-    id: REFRESH_ERROR_TOAST_ID,
+export function logout(): void {
+  clearSession();
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) => {
+    if (event.key !== STORAGE_KEY) return;
+    initializeAuth();
+    if (event.newValue === null) clearSession();
   });
 }
-
-export async function refreshAccessToken(): Promise<boolean> {
-  if (!refreshInFlight) {
-    refreshInFlight = (async () => {
-      try {
-        const response = await fetch(`${BASE_URL}/api/auth/refresh`, {
-          method: "POST",
-          credentials: "include",
-        });
-        let body: unknown;
-        try {
-          body = await response.json();
-        } catch {
-          body = null;
-        }
-        if (!response.ok) {
-          if (isInvalidRefreshToken(response.status, body)) authStorage.removeToken();
-          else notifyRefreshUnavailable();
-          return false;
-        }
-        const refreshBody = body as Envelope<AuthSession> | null;
-        if (!refreshBody?.success || !refreshBody.data?.accessToken || !refreshBody.data.user) {
-          if (isInvalidRefreshToken(response.status, body)) authStorage.removeToken();
-          else notifyRefreshUnavailable();
-          return false;
-        }
-        authStorage.setSession(refreshBody.data);
-        return true;
-      } catch {
-        notifyRefreshUnavailable();
-        return false;
-      }
-    })().finally(() => {
-      refreshInFlight = null;
-    });
-  }
-  return refreshInFlight;
-}
-
-export function initializeAuth(): Promise<boolean> {
-  if (!initialization) {
-    initialization = refreshAccessToken().finally(() => {
-      initialization = null;
-    });
-  }
-  return initialization;
-}
-
-export async function logout(): Promise<void> {
-  try {
-    await fetch(`${BASE_URL}/api/auth/logout`, {
-      method: "POST",
-      credentials: "include",
-    });
-  } catch {
-    // Local state must still be cleared if the network is unavailable.
-  } finally {
-    authStorage.removeToken();
-  }
-}
-

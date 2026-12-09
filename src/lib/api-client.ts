@@ -1,30 +1,17 @@
-import { authStorage, refreshAccessToken } from "@/lib/auth-storage";
+import { authStorage } from "@/lib/auth-storage";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export async function apiFetch(endpoint: string, options: RequestInit = {}): Promise<Response> {
-  const tokenAtStart = authStorage.getToken();
-  const makeRequest = () => {
-    const headers = new Headers(options.headers);
-    const token = authStorage.getToken();
-    if (token) headers.set("Authorization", `Bearer ${token}`);
-    if (options.body && !headers.has("Content-Type")) {
-      headers.set("Content-Type", "application/json");
-    }
-    return fetch(`${BASE_URL}${endpoint}`, {
-      ...options,
-      headers,
-      credentials: "include",
-    });
-  };
-
-  let response = await makeRequest();
-  const isAuthEndpoint = endpoint.startsWith("/api/auth/");
-  if (response.status === 401 && !isAuthEndpoint) {
-    if (authStorage.getToken() !== tokenAtStart && authStorage.getToken()) {
-      response = await makeRequest();
-    } else if (await refreshAccessToken()) {
-      response = await makeRequest();
+  const headers = new Headers(options.headers);
+  const token = authStorage.getToken();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  const response = await fetch(`${BASE_URL}${endpoint}`, { ...options, headers });
+  if (response.status === 401 && !endpoint.startsWith("/api/auth/")) {
+    authStorage.removeToken();
+    if (typeof window !== "undefined" && window.location.pathname !== "/") {
+      window.location.replace("/");
     }
   }
   return response;

@@ -12,6 +12,7 @@ export interface BlogPost {
   status: BlogStatus;
   publishedAt: string | null;
   createdAt: string;
+  sortOrder:number;
   updatedAt: string;
 }
 

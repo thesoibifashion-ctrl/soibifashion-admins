@@ -9,7 +9,7 @@ interface Props {
   onCustomizableChange: (v: boolean) => void;
 }
 
-const FlagsPanel = ({ isFeatured, onFeaturedChange, isHero, onHeroChange, isCustomizable, onCustomizableChange }: Props) => (
+const FlagsPanel = ({ isFeatured, onFeaturedChange }: Props) => (
   <div className="rounded-2xl border bg-white p-5">
     <h3 className="mb-4 font-semibold text-near-brown">Product Flags</h3>
 
@@ -22,7 +22,7 @@ const FlagsPanel = ({ isFeatured, onFeaturedChange, isHero, onHeroChange, isCust
         <Switch checked={isFeatured} onCheckedChange={onFeaturedChange} />
       </div>
 
-      <div className="flex items-center justify-between">
+      {/* <div className="flex items-center justify-between">
         <div>
           <p className="text-sm font-medium">Hero</p>
           <p className="text-xs text-gray-500">Used as homepage hero</p>
@@ -36,7 +36,7 @@ const FlagsPanel = ({ isFeatured, onFeaturedChange, isHero, onHeroChange, isCust
           <p className="text-xs text-gray-500">Customers can request a bespoke quote</p>
         </div>
         <Switch checked={isCustomizable} onCheckedChange={onCustomizableChange} />
-      </div>
+      </div> */}
     </div>
   </div>
 );

@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -7,8 +8,16 @@ import { getProducts } from "@/api/requests/products";
 import type { Product } from "@/types";
 
 const CATEGORIES = ["Clothes", "Bags", "Shoes", "Earrings"];
-const GENDERS = ["Skirts", "gowns", "palazzo","skort","kimono","blouses", "Two Pieces"];
 
+const GENDERS = [
+  "Skirts",
+  "gowns",
+  "palazzo",
+  "skort",
+  "kimono",
+  "blouses",
+  "Two Pieces",
+];
 
 interface Props {
   name: string;
@@ -23,6 +32,9 @@ interface Props {
   onAddCustomCategory: () => void;
   gender: string;
   onGenderChange: (v: string) => void;
+  customStyle: string;
+  onCustomStyleChange: (v: string) => void;
+  onAddCustomStyle: () => void;
 }
 
 const GeneralInfoSection = ({
@@ -38,12 +50,18 @@ const GeneralInfoSection = ({
   onAddCustomCategory,
   gender,
   onGenderChange,
+  customStyle,
+  onCustomStyleChange,
+  onAddCustomStyle,
 }: Props) => {
   const [showProductList, setShowProductList] = useState(false);
   const [productSearch, setProductSearch] = useState("");
 
   const showCurrentCategoryAsExtra =
     category && !CATEGORIES.includes(category);
+
+  const showCurrentStyleAsExtra =
+    gender && !GENDERS.includes(gender);
 
   const { data: productsData, isLoading: productsLoading } = useQuery({
     queryKey: ["admin-products"],
@@ -54,18 +72,14 @@ const GeneralInfoSection = ({
   const products = (productsData ?? []) as Product[];
 
   const filteredProducts = products.filter((product) =>
-    product.name
-      .toLowerCase()
-      .includes(productSearch.toLowerCase())
+    product.name.toLowerCase().includes(productSearch.toLowerCase()),
   );
 
-
   const handleDescriptionChange = (
-    e: React.ChangeEvent<HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLTextAreaElement>,
   ) => {
     const value = e.target.value;
 
-    // Open product picker when "/" is typed
     if (value.endsWith("/")) {
       setShowProductList(true);
       setProductSearch("");
@@ -74,34 +88,29 @@ const GeneralInfoSection = ({
     onDescriptionChange(value);
   };
 
-
   const handleProductSelect = (product: Product) => {
     if (!product.id) return;
 
-      // Remove the "/" that opened the product picker.
     const descriptionWithoutSlash = description.endsWith("/")
       ? description.slice(0, -1)
       : description;
 
     const productReference = `{{product:${product.slug}}}`;
 
-    const newDescription =
-      descriptionWithoutSlash + productReference;
-
-    onDescriptionChange(newDescription);
+    onDescriptionChange(descriptionWithoutSlash + productReference);
 
     setShowProductList(false);
     setProductSearch("");
   };
 
-  return ( <section className="rounded-2xl border bg-white p-6">
+  return (
+    <section className="rounded-2xl border bg-white p-6">
       <h2 className="mb-4 font-semibold text-near-brown">
         General Information
       </h2>
 
       <div className="space-y-4">
         {/* Product Name + Slug */}
-
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="mb-1.5 block text-sm font-medium text-gray-700">
@@ -129,7 +138,6 @@ const GeneralInfoSection = ({
         </div>
 
         {/* Description */}
-
         <div>
           <label className="mb-1.5 block text-sm font-medium text-gray-700">
             Description
@@ -145,16 +153,13 @@ const GeneralInfoSection = ({
             />
 
             {/* Product Picker */}
-
             {showProductList && (
               <div className="absolute left-0 top-full z-50 mt-2 w-full overflow-hidden rounded-xl border bg-white shadow-xl">
                 <div className="border-b p-2">
                   <Input
                     autoFocus
                     value={productSearch}
-                    onChange={(e) =>
-                      setProductSearch(e.target.value)
-                    }
+                    onChange={(e) => setProductSearch(e.target.value)}
                     placeholder="Search products..."
                     className="h-9"
                   />
@@ -171,17 +176,14 @@ const GeneralInfoSection = ({
                     </div>
                   ) : (
                     filteredProducts.map((product) => {
-                      const imageUrl =
-                        product.images?.[0]?.imageUrl;
+                      const imageUrl = product.images?.[0]?.imageUrl;
 
                       return (
                         <button
                           key={product.id}
                           type="button"
                           disabled={!product.id}
-                          onClick={() =>
-                            handleProductSelect(product)
-                          }
+                          onClick={() => handleProductSelect(product)}
                           className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition hover:bg-gray-50 disabled:opacity-40"
                         >
                           {imageUrl ? (
@@ -207,16 +209,13 @@ const GeneralInfoSection = ({
           </div>
 
           <p className="mt-1.5 text-xs text-gray-400">
-            Type <span className="font-medium">/</span> to insert a
-            product.
+            Type <span className="font-medium">/</span> to insert a product.
           </p>
         </div>
 
-        {/* Category + Gender */}
-
-        <div className="grid grid-cols-2 gap-4">
+        {/* Category + Styles */}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {/* Category */}
-
           <div>
             <label className="mb-1.5 block text-sm font-medium text-gray-700">
               Category
@@ -252,9 +251,7 @@ const GeneralInfoSection = ({
               <Input
                 placeholder="Add new category"
                 value={customCategory}
-                onChange={(e) =>
-                  onCustomCategoryChange(e.target.value)
-                }
+                onChange={(e) => onCustomCategoryChange(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
@@ -275,8 +272,7 @@ const GeneralInfoSection = ({
             </div>
           </div>
 
-          {/* Gender */}
-
+          {/* Styles */}
           <div>
             <label className="mb-1.5 block text-sm font-medium text-gray-700">
               Styles
@@ -287,9 +283,7 @@ const GeneralInfoSection = ({
                 <button
                   key={g}
                   type="button"
-                  onClick={() =>
-                    onGenderChange(gender === g ? "" : g)
-                  }
+                  onClick={() => onGenderChange(gender === g ? "" : g)}
                   className={`rounded-xl border px-3.5 py-2 text-sm font-medium capitalize ${
                     gender === g
                       ? "border-near-brown bg-near-brown text-white"
@@ -299,6 +293,39 @@ const GeneralInfoSection = ({
                   {g}
                 </button>
               ))}
+
+              {showCurrentStyleAsExtra && (
+                <button
+                  type="button"
+                  className="rounded-xl border border-near-brown bg-near-brown px-3.5 py-2 text-sm font-medium capitalize text-white"
+                >
+                  {gender}
+                </button>
+              )}
+            </div>
+
+            <div className="mt-2 flex gap-2">
+              <Input
+                placeholder="Add new style"
+                value={customStyle}
+                onChange={(e) => onCustomStyleChange(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    onAddCustomStyle();
+                  }
+                }}
+                className="h-9"
+              />
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onAddCustomStyle}
+              >
+                <Plus size={14} />
+              </Button>
             </div>
           </div>
         </div>

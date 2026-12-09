@@ -133,7 +133,8 @@ function useLogout() {
   const navigate = useNavigate();
 
   return () => {
-    void logout().finally(() => navigate("/"));
+    logout();
+    navigate("/", { replace: true });
   };
 }
 
